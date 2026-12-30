@@ -1,0 +1,39 @@
+Copyright (c) 2026 Sepehr Ramezani, Parsanet. All Rights Reserved.
+
+PROPRIETARY SOFTWARE LICENSE — HomeLab by Parsanet
+
+1. Ownership
+The HomeLab software, its compiled binary distribution, container images,
+mobile applications, documentation, and associated trademarks are the exclusive
+property of Sepehr Ramezani / Parsanet.
+
+2. Restrictions
+Unless expressly authorized in writing by Parsanet, you may NOT:
+  - Copy, reproduce, or distribute the software, container images, or binaries,
+    in whole or in part, for commercial or non-commercial redistribution;
+  - Modify, adapt, translate, or create derivative works from the software;
+  - Reverse-engineer, decompile, disassemble, or otherwise attempt to derive
+    the source code, protocols, or internal algorithms of the software;
+  - Sublicense, rent, lease, sell, or host the software as a managed service
+    for third parties.
+
+3. Permitted Use
+You are granted a non-exclusive, non-transferable, revocable license to
+install and run the official unmodified container image (`ghcr.io/parsanet-fr/homelab`)
+on your own infrastructure for personal or internal homelab administration
+using the official HomeLab mobile applications.
+
+4. Third-Party Open Source Components
+Embedded open-source third-party components — including Node.js, Restic,
+and Alpine Linux packages — remain subject to their respective open-source
+licenses. Third-party license notices are included inside the distributed
+container image under `/appli/licences/`.
+
+5. Disclaimer of Warranty & Limitation of Liability
+THIS SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE, AND NONINFRINGEMENT. IN NO EVENT SHALL
+PARSANET OR THE COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES, OR OTHER
+LIABILITY ARISING FROM THE USE OF THIS SOFTWARE.
+
+Contact: https://parsanet.fr/homelab

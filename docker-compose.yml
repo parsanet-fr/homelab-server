@@ -1,0 +1,52 @@
+# HomeLab Server with Docker Compose:
+#   docker compose up -d
+#   docker exec -t homelab-centre /appli/homelab dis bienvenue
+#
+# The agent links itself to the server on its own. Nothing to copy.
+# French messages: LANGUE=fr docker compose up -d
+
+services:
+  homelab-centre:
+    image: ghcr.io/parsanet-fr/homelab:latest
+    container_name: homelab-centre
+    restart: unless-stopped
+    command: centre
+    ports:
+      - "8099:8099"
+    volumes:
+      - homelab-donnees:/donnees
+    environment:
+      - IMAGE=ghcr.io/parsanet-fr/homelab:latest
+      - LANGUE=${LANGUE:-en}
+    networks:
+      - homelab
+
+  homelab-agent:
+    image: ghcr.io/parsanet-fr/homelab:latest
+    container_name: homelab-agent
+    restart: unless-stopped
+    command: agent
+    pid: host
+    depends_on:
+      - homelab-centre
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - /proc:/hote/proc:ro
+      - /etc/hostname:/hote/nom:ro
+      - homelab-agent:/donnees
+    environment:
+      # "oui": HomeLab can act on this machine. "non": it only watches.
+      - AGIR=${AGIR:-oui}
+      - LANGUE=${LANGUE:-en}
+    networks:
+      - homelab
+
+networks:
+  homelab:
+    name: homelab
+
+volumes:
+  homelab-donnees:
+    name: homelab-donnees
+  homelab-agent:
+    name: homelab-agent

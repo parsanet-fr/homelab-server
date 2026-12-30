@@ -1,0 +1,135 @@
+<p align="right"><a href="./README.fr.md">Lire en français</a></p>
+
+<img src="./homelab-en.png" width="100%" alt="HomeLab: your servers, on your phone. 1. Install it here, one line to paste. 2. Connect your machines, at the address shown. 3. Pick up your phone, one code to scan.">
+
+## Install HomeLab
+
+Pick your case, then paste the line. It is free, and you do it only once.<br>
+You have both? Use the Docker line.
+
+### I have Docker
+
+In the terminal of the Linux machine where Docker runs:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/parsanet-fr/homelab-server/main/install.sh | sh
+```
+
+### I have Proxmox
+
+In Proxmox, click your server, then **Shell**. HomeLab creates its own small machine. It asks which disk, how much memory and which Debian: the Enter key takes the advised choice.
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/parsanet-fr/homelab-server/main/proxmox.sh | sh
+```
+
+## What you will see at the end
+
+```text
+HomeLab is installed.
+
+Open this address, at home:
+
+  http://192.168.1.42:8099/#7b42d9c1f6
+```
+
+Open the address your server shows, on the same network. HomeLab looks for your machines, asks for their password once, then shows the code to scan with your phone.
+
+The address works once, for one hour. Need a new one? Paste the installation line again: HomeLab updates itself, keeps your settings and shows a new address.
+
+## Get the app
+
+HomeLab is coming soon on Google Play. It is made by Parsanet.
+
+---
+
+## How it works
+
+HomeLab shows the state of your home servers on your phone, tablet or Mac, and lets you act on them. It works with Docker and Proxmox VE. Everything runs on your own hardware. There is no account and no cloud.
+
+It comes in two parts:
+
+- **HomeLab Server**, installed by the line above. It talks to the app over an encrypted API and runs a small agent on each Docker machine.
+- **The HomeLab app** for Android, iPhone, iPad and Mac, in English and French.
+
+To connect another machine later, open the menu in the app, then **Link a machine**. Type the root password of a Proxmox server once: HomeLab connects it, along with the Docker machines inside it. The password is never saved. If your computer already reaches your machines over SSH, paste one line instead and tick the ones you want.
+
+### Your machine does not show up?
+
+HomeLab looks at the network of the machine it runs on. It does not see a machine that is off, one on another network (a VLAN, for example), or one behind a firewall. In that case, type its address on the same page.
+
+### Docker options
+
+| Command | What it does |
+|---|---|
+| `sh install.sh --port 8100` | Uses another port (8099 by default) |
+| `sh install.sh --view-only` | HomeLab watches this machine and cannot act on it |
+| `sh install.sh --remove` | Removes HomeLab, keeps its settings |
+| `sh install.sh --remove --all` | Removes the settings too |
+| `LANGUE=fr sh install.sh` | Messages in French |
+
+### Proxmox options
+
+The line creates an unprivileged LXC container named `homelab`: official Debian, 1 or 2 GB of memory, 8 GB on the disk you choose, network `vmbr0`. It sums up your choices before it starts, and waits for Enter. Your other machines are not touched. If something fails, what it started is removed.
+
+| At the end of the line | What it does |
+|---|---|
+| `\| STOCKAGE=local-lvm sh` | Puts the machine on this storage |
+| `\| MEMOIRE=2048 sh` | Gives the machine 2 GB of memory, without asking |
+| `\| OUI=1 sh` | Asks nothing, takes the advised choices |
+| `\| RESEAU=vmbr1 sh` | Uses another network |
+
+To remove HomeLab, remove that machine in Proxmox.
+
+### With Docker Compose
+
+```bash
+curl -fsSLO https://raw.githubusercontent.com/parsanet-fr/homelab-server/main/docker-compose.yml
+docker compose up -d
+docker exec -t homelab-centre /appli/homelab dis bienvenue
+```
+
+The agent links itself to the server. The last command shows the address to open. To update, run `docker compose pull && docker compose up -d`.
+
+## What it does
+
+- **State of your machines:** processor, memory and disk of each one, with what needs your attention first.
+- **Docker services:** start, stop, restart, read the recent log lines, and see what a service is for.
+- **Updates:** HomeLab backs up your data first. If the new version does not start, HomeLab brings the previous one back. You can let them run at night, at the time you choose.
+- **Https at home:** each service and each Proxmox page gets an https address that works without Internet. The HomeLab app opens them with nothing to install. For other apps and computers, HomeLab gives you its certificate: one line to paste on Windows, Mac or Linux. With a name of your own (DuckDNS, deSEC, Cloudflare, OVHcloud, Gandi), nothing to install anywhere.
+- **Alerts:** on the phone, without Google services, or through Telegram, Discord or ntfy.
+- **Disks:** HomeLab warns you when a disk reports that it is about to fail.
+- **Backups:** encrypted with Restic, from one of your machines to another. A plain-text file explains how to restore them without HomeLab.
+- **Install a service:** Jellyfin, Vaultwarden, Gitea, AdGuard Home, Home Assistant, n8n, Ollama and others. You can add Portainer or CasaOS catalogs.
+- **Proxmox VE:** state of nodes, VMs and containers, start and stop, snapshots, console and remote screen. Back up a machine to the disk you choose, then restore it next to the current one or in its place. HomeLab works with a limited token. The root password is only used once, to create that token, and is never saved. It can only delete the machines it created.
+- **Terminal:** run a command on a Linux machine or inside a container.
+- **Network map:** which address leads to which service, through Nginx Proxy Manager, Traefik or Caddy, and when certificates expire.
+
+## Security
+
+- The app and the server agree on keys with X25519. Every request is then encrypted with AES-256-GCM and protected against replay.
+- Each device has its own key, kept in Android Keystore or Apple Keychain. You can remove a lost device from the app.
+- The agent needs the Docker socket to do its work. Use `--view-only` on machines where HomeLab should never act.
+
+## Away from home
+
+The app guides you to reach your servers from anywhere. You choose one way:
+
+- **Tailscale**, the easiest: HomeLab installs it, and nothing changes on your router.
+- **WireGuard**: no account, but one port to open on your router.
+- **Your VPN**, if you already have one.
+- **Your reverse proxy**: Nginx Proxy Manager, Traefik or Caddy.
+
+## Move to another server
+
+On the setup page, **HomeLab backup** saves everything HomeLab knows in one file, encrypted with a password you choose. Restore it on a new HomeLab: your machines, phones and addresses come back.
+
+## Requirements
+
+- 64-bit Linux (x86_64 or arm64) with Docker Engine 20.10 or later, or Proxmox VE 8 or later (x86_64)
+- 600 MB of free space (8 GB for the Proxmox machine)
+- TCP port 8099 reachable from your phone on the local network
+
+## License
+
+Proprietary. See [LICENSE](./LICENSE).
