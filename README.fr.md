@@ -111,6 +111,7 @@ L'agent se relie tout seul au serveur. La dernière commande affiche l'adresse �
 
 - L'appli et le serveur se mettent d'accord sur des clés avec X25519. Chaque demande est ensuite chiffrée avec AES-256-GCM et ne peut pas être rejouée.
 - Chaque appareil a sa propre clé, gardée par Android Keystore ou le trousseau d'Apple. Un appareil perdu se retire depuis l'appli.
+- Le serveur n'accepte que la vraie appli HomeLab, sur un vrai appareil. Il le vérifie quand vous reliez un téléphone.
 - L'appli peut demander votre empreinte ou votre visage. Un ordinateur qui veut ouvrir la page de réglage attend votre accord sur le téléphone.
 - L'agent a besoin de la prise de Docker (docker.sock) pour travailler. Prenez `--regarde` sur les machines où HomeLab ne doit jamais agir.
 

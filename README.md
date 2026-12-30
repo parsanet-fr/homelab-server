@@ -111,6 +111,7 @@ The agent links itself to the server. The last command shows the address to open
 
 - The app and the server agree on keys with X25519. Every request is then encrypted with AES-256-GCM and protected against replay.
 - Each device has its own key, kept in Android Keystore or Apple Keychain. You can remove a lost device from the app.
+- The server only accepts the genuine HomeLab app, on a real device. It checks this when you connect a phone.
 - The app can ask for your fingerprint or face. A computer that wants to open the setup page waits for your approval on the phone.
 - The agent needs the Docker socket to do its work. Use `--view-only` on machines where HomeLab should never act.
 
