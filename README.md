@@ -4,7 +4,7 @@
 
 ## Install HomeLab
 
-Pick your case, then paste the line. It is free, and you do it only once.<br>
+Pick your case, then paste the line. Installing is free, and you do it only once.<br>
 You have both? Use the Docker line.
 
 ### I have Docker
@@ -39,18 +39,18 @@ The address works once, for one hour. Need a new one? Paste the installation lin
 
 ## Get the app
 
-HomeLab is coming soon on Google Play. It is made by Parsanet.
+The app is coming soon on Google Play. The iPhone, iPad and Mac versions will follow. It is made by Parsanet.
 
 ---
 
 ## How it works
 
-HomeLab shows the state of your home servers on your phone, tablet or Mac, and lets you act on them. It works with Docker and Proxmox VE. Everything runs on your own hardware. There is no account and no cloud.
+HomeLab shows the state of your home servers on your phone or tablet, and lets you act on them. It works with Docker and Proxmox VE. Everything runs on your own hardware. There is no account and no cloud.
 
 It comes in two parts:
 
 - **HomeLab Server**, installed by the line above. It talks to the app over an encrypted API and runs a small agent on each Docker machine.
-- **The HomeLab app** for Android, iPhone, iPad and Mac, in English and French.
+- **The HomeLab app**, in English and French: Android first, then iPhone, iPad and Mac.
 
 To connect another machine later, open the menu in the app, then **Link a machine**. Type the root password of a Proxmox server once: HomeLab connects it, along with the Docker machines inside it. The password is never saved. If your computer already reaches your machines over SSH, paste one line instead and tick the ones you want.
 
@@ -100,15 +100,18 @@ The agent links itself to the server. The last command shows the address to open
 - **Alerts:** on the phone, without Google services, or through Telegram, Discord or ntfy.
 - **Disks:** HomeLab warns you when a disk reports that it is about to fail.
 - **Backups:** encrypted with Restic, from one of your machines to another. A plain-text file explains how to restore them without HomeLab.
-- **Install a service:** Jellyfin, Vaultwarden, Gitea, AdGuard Home, Home Assistant, n8n, Ollama and others. You can add Portainer or CasaOS catalogs.
-- **Proxmox VE:** state of nodes, VMs and containers, start and stop, snapshots, console and remote screen. Back up a machine to the disk you choose, then restore it next to the current one or in its place. HomeLab works with a limited token. The root password is only used once, to create that token, and is never saved. It can only delete the machines it created.
+- **Install a service:** Jellyfin, Vaultwarden, Gitea, AdGuard Home, Home Assistant, n8n, Ollama and others, in Docker or in a Proxmox machine. HomeLab includes the [Proxmox VE Helper-Scripts](https://community-scripts.org) catalog, and you can add Portainer or CasaOS catalogs. When a service creates its first password, HomeLab finds it and shows it to you.
+- **Proxmox VE:** state of nodes, VMs and containers, start and stop, snapshots, console and remote screen. Back up a machine to the disk you choose, then restore it next to the current one or in its place. You can also create a Debian machine with Docker, and update Proxmox. HomeLab works with a limited token. The root password is only used once, to create that token, and is never saved. It can only delete the machines it created.
 - **Terminal:** run a command on a Linux machine or inside a container.
+- **Off at night:** one button stops the services you choose. HomeLab can start them again on its own in the morning.
+- **AI help, if you want it:** with your own key or your own Ollama, it explains a failure. Without a key, everything else works the same.
 - **Network map:** which address leads to which service, through Nginx Proxy Manager, Traefik or Caddy, and when certificates expire.
 
 ## Security
 
 - The app and the server agree on keys with X25519. Every request is then encrypted with AES-256-GCM and protected against replay.
 - Each device has its own key, kept in Android Keystore or Apple Keychain. You can remove a lost device from the app.
+- The app can ask for your fingerprint or face. A computer that wants to open the setup page waits for your approval on the phone.
 - The agent needs the Docker socket to do its work. Use `--view-only` on machines where HomeLab should never act.
 
 ## Away from home
@@ -123,6 +126,8 @@ The app guides you to reach your servers from anywhere. You choose one way:
 ## Move to another server
 
 On the setup page, **HomeLab backup** saves everything HomeLab knows in one file, encrypted with a password you choose. Restore it on a new HomeLab: your machines, phones and addresses come back.
+
+With that password, HomeLab also saves its settings on its own, every night, in two places: on your phone and on another of your machines.
 
 ## Requirements
 
