@@ -5,7 +5,7 @@
 ## Install HomeLab
 
 Pick your case, then paste the line. Installing is free, and you do it only once.<br>
-You have both? Use the Docker line.
+You have both? Use the Proxmox line: it finds your Docker.
 
 ### I have Docker
 
@@ -17,7 +17,9 @@ curl -fsSL https://raw.githubusercontent.com/parsanet-fr/homelab-server/main/ins
 
 ### I have Proxmox
 
-In Proxmox, click your server, then **Shell**. HomeLab creates its own small machine. It asks which disk, how much memory and which Debian: the Enter key takes the advised choice.
+In Proxmox, click your server, then **Shell**. HomeLab looks for the Docker you already have in your machines, and goes in it. If you have several, you choose which one.
+
+No Docker yet? HomeLab offers to create a small machine, installs Docker in it, then goes in it. The Enter key takes the advised choice.
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/parsanet-fr/homelab-server/main/proxmox.sh | sh
@@ -70,16 +72,22 @@ HomeLab looks at the network of the machine it runs on. It does not see a machin
 
 ### Proxmox options
 
-The line creates an unprivileged LXC container named `homelab`: official Debian, 1 or 2 GB of memory, 8 GB on the disk you choose, network `vmbr0`. It sums up your choices before it starts, and waits for Enter. Your other machines are not touched. If something fails, what it started is removed.
+**You already have Docker.** HomeLab looks in the machines that are on, and takes 600 MB in the one you choose. Proxmox can look inside a virtual machine only if the QEMU guest agent runs in it. Otherwise, HomeLab gives you the line to paste in that machine.
+
+**You do not have Docker.** The line creates an unprivileged LXC container named `homelab`: official Debian, Docker, 1 or 2 GB of memory, 8 GB on the disk you choose, network `vmbr0`. It sums up your choices before it starts, and waits for Enter. If something fails, what it started is removed.
+
+Your services and your other machines do not change.
 
 | At the end of the line | What it does |
 |---|---|
-| `\| STOCKAGE=local-lvm sh` | Puts the machine on this storage |
-| `\| MEMOIRE=2048 sh` | Gives the machine 2 GB of memory, without asking |
+| `\| MACHINE=100 sh` | Puts HomeLab in the Docker of machine 100, without asking |
+| `\| MACHINE=new sh` | Creates the small machine, even if you have Docker |
 | `\| OUI=1 sh` | Asks nothing, takes the advised choices |
-| `\| RESEAU=vmbr1 sh` | Uses another network |
+| `\| STOCKAGE=local-lvm sh` | Puts the small machine on this storage |
+| `\| MEMOIRE=2048 sh` | Gives the small machine 2 GB of memory, without asking |
+| `\| RESEAU=vmbr1 sh` | Uses another network for the small machine |
 
-To remove HomeLab, remove that machine in Proxmox.
+To remove HomeLab from the small machine, remove that machine in Proxmox. From a Docker you already had, use `install.sh --remove` (above).
 
 ### With Docker Compose
 

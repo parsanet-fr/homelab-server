@@ -5,7 +5,7 @@
 ## Installer HomeLab
 
 Choisissez votre cas, puis collez la ligne. L'installation est gratuite, et à faire une seule fois.<br>
-Vous avez les deux ? Prenez la ligne de Docker.
+Vous avez les deux ? Prenez la ligne de Proxmox : elle trouve votre Docker.
 
 ### J'ai Docker
 
@@ -17,7 +17,9 @@ curl -fsSL https://raw.githubusercontent.com/parsanet-fr/homelab-server/main/ins
 
 ### J'ai Proxmox
 
-Dans Proxmox, cliquez sur votre serveur, puis sur **Shell**. HomeLab se crée sa propre petite machine. Il vous demande sur quel disque, avec combien de mémoire et quel Debian : la touche Entrée prend le choix conseillé.
+Dans Proxmox, cliquez sur votre serveur, puis sur **Shell**. HomeLab cherche le Docker que vous avez déjà dans vos machines, et se met dedans. Si vous en avez plusieurs, vous choisissez lequel.
+
+Pas encore de Docker ? HomeLab propose de créer une petite machine, y installe Docker, puis se met dedans. La touche Entrée prend le choix conseillé.
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/parsanet-fr/homelab-server/main/proxmox.sh | LANGUE=fr sh
@@ -70,16 +72,22 @@ HomeLab regarde le réseau de la machine où il est installé. HomeLab ne voit p
 
 ### Options pour Proxmox
 
-La ligne crée un conteneur LXC non privilégié nommé `homelab` : Debian officielle, 1 ou 2 Go de mémoire, 8 Go sur le disque que vous choisissez, réseau `vmbr0`. Elle résume vos choix avant de commencer, et attend la touche Entrée. Vos autres machines ne changent pas. Si quelque chose échoue, ce qui était commencé est enlevé.
+**Vous avez déjà Docker.** HomeLab regarde dans les machines allumées, et prend 600 Mo dans celle que vous choisissez. Proxmox ne peut regarder dans une machine virtuelle que si l'agent invité QEMU y tourne. Sinon, HomeLab vous donne la ligne à coller dans cette machine.
+
+**Vous n'avez pas Docker.** La ligne crée un conteneur LXC non privilégié nommé `homelab` : Debian officielle, Docker, 1 ou 2 Go de mémoire, 8 Go sur le disque que vous choisissez, réseau `vmbr0`. Elle résume vos choix avant de commencer, et attend la touche Entrée. Si quelque chose échoue, ce qui était commencé est enlevé.
+
+Vos services et vos autres machines ne changent pas.
 
 | À la fin de la ligne | Ce que cela fait |
 |---|---|
-| `\| STOCKAGE=local-lvm LANGUE=fr sh` | Met la machine sur ce stockage |
-| `\| MEMOIRE=2048 LANGUE=fr sh` | Donne 2 Go de mémoire à la machine, sans demander |
+| `\| MACHINE=100 LANGUE=fr sh` | Met HomeLab dans le Docker de la machine 100, sans demander |
+| `\| MACHINE=neuve LANGUE=fr sh` | Crée la petite machine, même si vous avez Docker |
 | `\| OUI=1 LANGUE=fr sh` | Ne pose aucune question, prend les choix conseillés |
-| `\| RESEAU=vmbr1 LANGUE=fr sh` | Prend un autre réseau |
+| `\| STOCKAGE=local-lvm LANGUE=fr sh` | Met la petite machine sur ce stockage |
+| `\| MEMOIRE=2048 LANGUE=fr sh` | Donne 2 Go de mémoire à la petite machine, sans demander |
+| `\| RESEAU=vmbr1 LANGUE=fr sh` | Prend un autre réseau pour la petite machine |
 
-Pour enlever HomeLab, supprimez cette machine dans Proxmox.
+Pour enlever HomeLab de la petite machine, supprimez cette machine dans Proxmox. D'un Docker que vous aviez déjà, prenez `install.sh --enlever` (plus haut).
 
 ### Avec Docker Compose
 
