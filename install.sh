@@ -22,16 +22,19 @@ while [ $# -gt 0 ]; do case "$1" in --port) PORT="${2:-}"; [ $# -gt 1 ] && shift
 command -v docker >/dev/null 2>&1 || ! command -v pveversion >/dev/null 2>&1 || non "$(m "Vous êtes dans Proxmox. HomeLab a une ligne faite pour Proxmox." "You are in Proxmox. HomeLab has a line made for Proxmox.")" "$(m "Collez plutôt celle-ci :" "Paste this one instead:")" "curl -fsSL $SOURCE/proxmox.sh | LANGUE=$LANGUE sh"
 command -v docker >/dev/null 2>&1 || non "$(m "Docker n'est pas installé sur ce serveur." "Docker is not installed on this server.")" "$(m "HomeLab en a besoin. Installez Docker, puis relancez la commande :" "HomeLab needs it. Install Docker, then run the command again:")" "https://docs.docker.com/engine/install/"
 if ! E=$(docker info -f '{{.ServerVersion}}|{{.Architecture}}|{{.DockerRootDir}}|{{.OSType}}|{{.OperatingSystem}}' 2>&1); then case "$E" in
-  *ermission*) non "$(m "Droits administrateur requis sur ce serveur." "Administrator rights are required on this server.")" "$(m "Collez plutôt cette ligne :" "Paste this line instead:")" "${RELANCE:-curl -fsSL $SOURCE/install.sh | sudo LANGUE=$LANGUE sh}" ;;
+  *ermission*) L="${RELANCE:-curl -fsSL $SOURCE/install.sh | sudo LANGUE=$LANGUE sh}"
+    # Debian often comes without sudo: the person becomes root first, then pastes the same line.
+    command -v sudo >/dev/null 2>&1 || non "$(m "Droits administrateur requis sur ce serveur." "Administrator rights are required on this server.")" "$(m "1. Tapez cette commande, puis le mot de passe de root :" "1. Type this command, then the root password:")" "su -" "$(m "2. Collez ensuite cette ligne :" "2. Then paste this line:")" "$(printf '%s' "$L" | sed 's/| sudo /| /')"
+    non "$(m "Droits administrateur requis sur ce serveur." "Administrator rights are required on this server.")" "$(m "Collez plutôt cette ligne :" "Paste this line instead:")" "$L" ;;
   *) non "$(m "Docker est installé, mais ne répond pas." "Docker is installed but not responding.")" "$(m "Démarrez Docker (souvent : sudo systemctl start docker), puis relancez." "Start Docker (usually: sudo systemctl start docker), then try again.")" ;; esac; fi
 E=$(printf '%s\n' "$E" | grep '|' | tail -1); VER=${E%%|*}; R=${E#*|}; ARCHI=${R%%|*}; R=${R#*|}; RACINE=${R%%|*}; R=${R#*|}; OS=${R%%|*}; BUREAU=${R#*|}
 present() { docker container inspect "$1" >/dev/null 2>&1; }
 
 if [ "$FAIRE" = enleve ]; then
   present homelab-centre || present homelab-agent || non "$(m "HomeLab n'est pas installé sur ce serveur." "HomeLab is not installed on this server.")"
-  for c in homelab-porte homelab-agent homelab-centre; do present $c && docker rm -f $c >/dev/null && dit "Enlevé : $c" "Removed: $c"; done
+  for c in homelab-porte homelab-tailscale homelab-wireguard homelab-agent homelab-centre; do present $c && docker rm -f $c >/dev/null && dit "Enlevé : $c" "Removed: $c"; done
   docker network rm homelab >/dev/null 2>&1
-  if [ -n "$TOUT" ]; then for v in homelab-agent homelab-donnees; do docker volume rm $v >/dev/null 2>&1 && dit "Réglages effacés : $v" "Settings deleted: $v"; done; else dit "Vos réglages sont gardés. Pour les effacer aussi : --enlever --tout" "Your settings are kept. To delete them too: --remove --all"; fi
+  if [ -n "$TOUT" ]; then for v in homelab-agent homelab-donnees homelab-tailscale; do docker volume rm $v >/dev/null 2>&1 && dit "Réglages effacés : $v" "Settings deleted: $v"; done; else dit "Vos réglages sont gardés. Pour les effacer aussi : --enlever --tout" "Your settings are kept. To delete them too: --remove --all"; fi
   dit "Vos services n'ont pas bougé." "Your services were not touched."; exit 0
 fi
 
@@ -52,7 +55,7 @@ agent() {
   present homelab-agent && docker rm -f homelab-agent >/dev/null
   S=$(docker run -d --name homelab-agent --restart unless-stopped --pid host $1 -v /var/run/docker.sock:/var/run/docker.sock -v /proc:/hote/proc:ro -v "$FICHE":/hote/nom:ro ${NOM:+-e NOM="$NOM"} -v homelab-agent:/donnees -e LIEN="$LIEN" -e AGIR="$AGIR" -e LANGUE="$LANGUE" "$IMAGE" agent 2>&1) || non "$(m "Docker a refusé de lancer l'agent HomeLab." "Docker refused to start the HomeLab agent.")" "$S"
   attend 40 'docker logs homelab-agent 2>&1 | grep -qE "Relié au centre|Linked to the hub|$PERIME"' || non "$(m "L'agent est lancé mais n'arrive pas à joindre le serveur HomeLab." "The agent is running but cannot reach the HomeLab server.")" "$(docker logs --tail 1 homelab-agent 2>&1)" "$(m "Vérifiez que les deux machines sont sur le même réseau. Il réessaie tout seul." "Check that both machines are on the same network. It keeps trying on its own.")"
-  docker logs homelab-agent 2>&1 | grep -qE "$PERIME" && { docker rm -f homelab-agent >/dev/null; non "$(m "Cette ligne a déjà servi ou a expiré." "This command was already used or has expired.")" "$(m "Dans l'application HomeLab, touchez Ajouter une machine pour en obtenir une neuve." "In the HomeLab app, tap Add a machine to get a new one.")"; }
+  docker logs homelab-agent 2>&1 | grep -qE "$PERIME" && { docker rm -f homelab-agent >/dev/null; non "$(m "Cette ligne a déjà servi ou a expiré." "This command was already used or has expired.")" "$(m "Pour en avoir une neuve, ouvrez la page web de HomeLab, ou « Relier une machine » dans le menu de l'application." "To get a new one, open the HomeLab web page, or “Link a machine” in the app menu.")"; }
   return 0
 }
 
