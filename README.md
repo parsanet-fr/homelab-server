@@ -123,8 +123,25 @@ The agent links itself to the server. The last command shows the address to open
 - **Proxmox VE:** state of nodes, VMs and containers, start and stop, snapshots, console and remote screen. Back up a machine to the disk you choose, then restore it next to the current one or in its place. You can also create a Debian machine with Docker, and update Proxmox. HomeLab works with a limited token. The root password is only used once, to create that token, and is never saved. It can only delete the machines it created.
 - **Terminal:** run a command on a Linux machine or inside a container.
 - **Off at night:** one button stops the services you choose. HomeLab can start them again on its own in the morning.
-- **AI help, if you want it:** with your own key or your own Ollama, it explains a failure. Without a key, everything else works the same.
+- **Understand a failure:** HomeLab reads the log for you, finds the cause and opens the setting to fix. [See an example](#when-a-service-breaks).
 - **Network map:** which address leads to which service, through Nginx Proxy Manager, Traefik or Caddy, and when certificates expire.
+
+## When a service breaks
+
+HomeLab reads its log and looks for the cause. An example: your Telegram alert bot keeps restarting.
+
+1. **Its log** repeats the same help page at every restart. Only one line matters: `strconv.ParseFloat: parsing "my_bot": invalid syntax`
+2. **HomeLab finds it and translates it:** "Its setting TELEGRAM_ADMIN expects a number. It got "my_bot"."
+3. **You tap "Fix this setting".** HomeLab tries your value. If the service does not start, the old one comes back.
+
+Not sure which number to use? Tap "Ask the AI". It gets the line that was found, and answers for example: "It expects the ID of your Telegram account, not the name of the bot."
+
+The AI is there for diagnosis. It reads and answers, it changes nothing. Without it, HomeLab already finds the common causes: a port in use, a full disk, a folder it cannot open, a wrong setting.
+
+You plug in the one you have:
+
+- **At home:** Ollama, LM Studio, llama.cpp, vLLM, LocalAI, Jan, Unsloth, or any OpenAI-compatible AI. Nothing leaves your home.
+- **On the Internet:** OpenAI, OpenRouter, DeepSeek or Anthropic, with your key. HomeLab hides your passwords before sending.
 
 ## How HomeLab backs up
 

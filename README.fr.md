@@ -123,8 +123,25 @@ L'agent se relie tout seul au serveur. La dernière commande affiche l'adresse �
 - **Proxmox VE :** l'état des nœuds, des VM et des conteneurs, le démarrage et l'arrêt, les instantanés, la console et l'écran à distance. Vous sauvegardez une machine sur le disque de votre choix, puis vous la restaurez à côté de l'actuelle ou à sa place. Vous créez aussi une machine Debian avec Docker, et vous mettez Proxmox à jour. HomeLab travaille avec un jeton limité. Le mot de passe root sert une seule fois, pour créer ce jeton, et n'est jamais gardé. HomeLab ne peut supprimer que les machines qu'il a créées.
 - **Le terminal :** taper une commande sur une machine Linux ou dans un conteneur.
 - **Éteindre le soir :** un bouton arrête les services que vous choisissez. HomeLab peut les rallumer tout seul le matin.
-- **Une aide IA, si vous voulez :** avec votre propre clé ou votre Ollama, elle explique une panne. Sans clé, tout le reste marche pareil.
+- **Comprendre une panne :** HomeLab lit le journal à votre place, trouve la cause et ouvre le réglage à corriger. [Voir un exemple](#quand-un-service-tombe).
 - **Le plan du réseau :** quelle adresse mène à quel service, à travers Nginx Proxy Manager, Traefik ou Caddy, et quand les certificats expirent.
+
+## Quand un service tombe
+
+HomeLab lit son journal et cherche la cause. Un exemple : votre robot d'alertes Telegram redémarre en boucle.
+
+1. **Son journal** répète la même page d'aide à chaque redémarrage. Une seule ligne compte : `strconv.ParseFloat: parsing "mon_robot": invalid syntax`
+2. **HomeLab la trouve et la traduit :** « Son réglage TELEGRAM_ADMIN attend un nombre. Il a reçu « mon_robot ». »
+3. **Vous touchez « Corriger ce réglage ».** HomeLab essaie votre valeur. Si le service ne démarre pas, l'ancienne revient.
+
+Vous ne savez pas quel nombre mettre ? Touchez « Demander à l'IA ». Elle reçoit la ligne trouvée, et répond par exemple : « Il attend l'ID de votre compte Telegram, pas le nom du robot. »
+
+L'IA sert au diagnostic. Elle lit et répond, elle ne change rien. Sans elle, HomeLab trouve déjà les causes courantes : un port pris, un disque plein, un dossier interdit, un réglage faux.
+
+Vous branchez celle que vous avez :
+
+- **Chez vous :** Ollama, LM Studio, llama.cpp, vLLM, LocalAI, Jan, Unsloth, ou toute IA compatible avec OpenAI. Rien ne sort de votre maison.
+- **Sur Internet :** OpenAI, OpenRouter, DeepSeek ou Anthropic, avec votre clé. HomeLab cache vos mots de passe avant l'envoi.
 
 ## Comment HomeLab sauvegarde
 
