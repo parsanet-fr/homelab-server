@@ -15,27 +15,37 @@ Dans le terminal de la machine Linux où tourne Docker :
 curl -fsSL https://raw.githubusercontent.com/parsanet-fr/homelab-server/main/install.sh | LANGUE=fr sh
 ```
 
+Le port 8099 est déjà pris ? HomeLab vous dit par quoi, et en propose un autre.
+
 ### J'ai Proxmox
 
-Dans Proxmox, cliquez sur votre serveur, puis sur **Shell**. HomeLab cherche le Docker que vous avez déjà dans vos machines, et se met dedans. Si vous en avez plusieurs, vous choisissez lequel.
+Dans Proxmox, cliquez sur votre serveur, puis sur **Shell**.
 
-Pas encore de Docker ? HomeLab propose de créer une petite machine, y installe Docker, puis se met dedans. La touche Entrée prend le choix conseillé.
+<img src="./images/1-shell-fr.png" width="880" alt="La page de Proxmox. 1 : votre serveur, à gauche. 2 : le bouton Shell, en haut.">
+
+Collez la ligne, puis appuyez sur Entrée :
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/parsanet-fr/homelab-server/main/proxmox.sh | LANGUE=fr sh
 ```
 
-## Ce que vous verrez à la fin
+HomeLab cherche le Docker que vous avez déjà dans vos machines, et se met dedans. Si vous en avez plusieurs, vous choisissez lequel.
 
-```text
-HomeLab est installé.
+Pas encore de Docker ? HomeLab propose de créer une petite machine, y installe Docker, puis se met dedans. La touche Entrée prend le choix conseillé.
 
-Ouvrez cette adresse, chez vous :
+<img src="./images/2-ligne-fr.png" width="880" alt="Le terminal. 1 : appuyez sur Entrée pour prendre le choix conseillé. 2 : ouvrez l'adresse affichée à la fin.">
 
-  http://192.168.1.42:8099/#7b42d9c1f6
-```
+## Ouvrez l'adresse affichée
 
-Ouvrez l'adresse que votre serveur affiche, sur le même réseau. HomeLab cherche vos machines, demande leur mot de passe une seule fois, puis montre le code à scanner avec votre téléphone.
+Chez vous, sur le même réseau. HomeLab cherche vos machines et les montre.
+
+<img src="./images/3-machines-fr.png" width="880" alt="La page de HomeLab : les machines trouvées, avec un bouton Relier à côté de chacune.">
+
+Reliez chaque machine avec son mot de passe, une seule fois. Votre ordinateur entre déjà dans vos machines en SSH ? Une seule commande les relie toutes, sous Windows, Mac ou Linux.
+
+Scannez ensuite le code avec votre téléphone.
+
+<img src="./images/4-telephone-fr.png" width="880" alt="La page de HomeLab : le code à scanner avec le téléphone.">
 
 L'adresse sert une fois, pendant une heure. Il vous en faut une autre ? Collez à nouveau la ligne d'installation : HomeLab se met à jour, garde vos réglages et affiche une adresse neuve.
 
@@ -54,7 +64,7 @@ HomeLab a deux parties :
 - **HomeLab Server**, installé par la ligne ci-dessus. Ce programme parle à l'appli par une liaison chiffrée, et place un petit agent sur chaque machine Docker.
 - **L'appli HomeLab**, en français et en anglais : Android d'abord, puis iPhone, iPad et Mac.
 
-Pour relier une autre machine plus tard, ouvrez le menu de l'appli, puis **Relier une machine**. Tapez une fois le mot de passe root d'un serveur Proxmox : HomeLab le relie, avec les machines Docker qu'il contient. Le mot de passe n'est jamais gardé. Si votre ordinateur entre déjà dans vos machines par SSH, collez plutôt une ligne, puis cochez celles que vous voulez.
+Pour relier une autre machine plus tard, ouvrez le menu de l'appli, puis **Relier une machine**. Tapez une fois le mot de passe root d'un serveur Proxmox : HomeLab le relie, avec les machines Docker qu'il contient. Le mot de passe n'est jamais gardé. Si votre ordinateur entre déjà dans vos machines en SSH, collez plutôt une commande (Windows, Mac ou Linux), puis cochez celles que vous voulez. HomeLab ne crée aucune clé SSH.
 
 ### Votre machine n'apparaît pas ?
 
@@ -86,6 +96,7 @@ Vos services et vos autres machines ne changent pas.
 | `\| STOCKAGE=local-lvm LANGUE=fr sh` | Met la petite machine sur ce stockage |
 | `\| MEMOIRE=2048 LANGUE=fr sh` | Donne 2 Go de mémoire à la petite machine, sans demander |
 | `\| RESEAU=vmbr1 LANGUE=fr sh` | Prend un autre réseau pour la petite machine |
+| `\| PORT=8100 LANGUE=fr sh` | Prend un autre port (8099 d'habitude) |
 
 Pour enlever HomeLab de la petite machine, supprimez cette machine dans Proxmox. D'un Docker que vous aviez déjà, prenez `install.sh --enlever` (plus haut).
 
@@ -97,7 +108,7 @@ LANGUE=fr docker compose up -d
 docker exec -t homelab-centre /appli/homelab dis bienvenue
 ```
 
-L'agent se relie tout seul au serveur. La dernière commande affiche l'adresse à ouvrir. Pour mettre à jour : `docker compose pull && LANGUE=fr docker compose up -d`.
+L'agent se relie tout seul au serveur. La dernière commande affiche l'adresse à ouvrir. Le port 8099 est pris ? Mettez `PORT=8100` devant `docker compose`. Pour mettre à jour : `docker compose pull && LANGUE=fr docker compose up -d`.
 
 ## Ce que fait HomeLab
 
@@ -107,13 +118,29 @@ L'agent se relie tout seul au serveur. La dernière commande affiche l'adresse �
 - **Le https chez vous :** chaque service et chaque page Proxmox reçoit une adresse https qui marche sans Internet. L'appli HomeLab les ouvre sans rien installer. Pour les autres applis et appareils, HomeLab donne son certificat : une ligne à coller sous Windows, Mac ou Linux. Avec un nom à vous (DuckDNS, deSEC, Cloudflare, OVHcloud, Gandi), il n'y a rien à installer nulle part.
 - **Les alertes :** sur le téléphone, sans les services Google, ou par Telegram, Discord ou ntfy.
 - **Les disques :** HomeLab prévient quand un disque annonce qu'il va lâcher.
-- **Les sauvegardes :** chiffrées avec Restic, d'une de vos machines vers une autre. Un fichier texte explique comment les restaurer sans HomeLab.
+- **Les sauvegardes :** chaque jour, chaque semaine ou chaque mois, vers une autre machine, un disque ou un NAS. [Comment elles sont faites](#comment-homelab-sauvegarde).
 - **Installer un service :** Jellyfin, Vaultwarden, Gitea, AdGuard Home, Home Assistant, n8n, Ollama et d'autres, dans Docker ou dans une machine Proxmox. HomeLab reprend le catalogue [Proxmox VE Helper-Scripts](https://community-scripts.org), et vous pouvez ajouter ceux de Portainer ou de CasaOS. Quand un service crée son premier mot de passe, HomeLab le retrouve et vous le montre.
 - **Proxmox VE :** l'état des nœuds, des VM et des conteneurs, le démarrage et l'arrêt, les instantanés, la console et l'écran à distance. Vous sauvegardez une machine sur le disque de votre choix, puis vous la restaurez à côté de l'actuelle ou à sa place. Vous créez aussi une machine Debian avec Docker, et vous mettez Proxmox à jour. HomeLab travaille avec un jeton limité. Le mot de passe root sert une seule fois, pour créer ce jeton, et n'est jamais gardé. HomeLab ne peut supprimer que les machines qu'il a créées.
 - **Le terminal :** taper une commande sur une machine Linux ou dans un conteneur.
 - **Éteindre le soir :** un bouton arrête les services que vous choisissez. HomeLab peut les rallumer tout seul le matin.
 - **Une aide IA, si vous voulez :** avec votre propre clé ou votre Ollama, elle explique une panne. Sans clé, tout le reste marche pareil.
 - **Le plan du réseau :** quelle adresse mène à quel service, à travers Nginx Proxy Manager, Traefik ou Caddy, et quand les certificats expirent.
+
+## Comment HomeLab sauvegarde
+
+HomeLab n'invente pas son propre format. Il se sert de deux outils connus, que vous pouvez utiliser sans lui.
+
+| | Services Docker | Machines Proxmox |
+|---|---|---|
+| Outil | [Restic](https://restic.net) | La sauvegarde de Proxmox (`vzdump`) |
+| Ce qui est gardé | Les données et les réglages du service | La machine entière |
+| Incrémental | Oui. Après la première fois, seul ce qui a changé prend de la place. | Seulement avec Proxmox Backup Server. Sinon, chaque sauvegarde est complète et compressée. |
+| Chiffré | Oui | Selon votre stockage Proxmox |
+| Pendant ce temps | Le service s'arrête un court moment, pour que ses données soient justes | La machine reste allumée |
+| Combien sont gardées | 7 jours et 4 semaines, à changer si vous voulez | 7, à changer si vous voulez |
+| Où | Une autre machine, un disque branché, un NAS | Un disque de Proxmox, un NAS, Proxmox Backup Server |
+
+HomeLab relit chaque sauvegarde Docker après l'avoir faite. Chaque samedi, il en ouvre jusqu'à trois à part, pour vérifier que le service démarre vraiment avec. À côté des sauvegardes, un fichier texte explique comment les restaurer sans HomeLab.
 
 ## Sécurité
 
@@ -142,7 +169,7 @@ Avec ce mot de passe, HomeLab garde aussi ses réglages tout seul, chaque nuit, 
 
 - Linux 64 bits (x86_64 ou arm64) avec Docker 20.10 ou plus récent, ou Proxmox VE 8 ou plus récent (x86_64)
 - 600 Mo de place (8 Go pour la machine de Proxmox)
-- Le port TCP 8099 joignable depuis votre téléphone, sur le réseau de la maison
+- Le port TCP 8099, ou celui que vous choisissez, joignable depuis votre téléphone, sur le réseau de la maison
 
 ## Licence
 

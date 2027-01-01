@@ -12,7 +12,7 @@ services:
     restart: unless-stopped
     command: centre
     ports:
-      - "8099:8099"
+      - "${PORT:-8099}:8099"
     volumes:
       - homelab-donnees:/donnees
     environment:

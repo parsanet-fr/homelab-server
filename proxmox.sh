@@ -9,6 +9,7 @@
 # Enter takes the advised choice.
 #   MACHINE=100         puts HomeLab in the Docker of machine 100   (does not ask)
 #   MACHINE=new         creates the small machine, even if you have Docker
+#   PORT=8100           uses another port                           (default: 8099)
 #   OUI=1               asks nothing, takes the advised choices
 # For the small machine:
 #   STOCKAGE=local-lvm  puts it on this storage                     (does not ask)
@@ -19,7 +20,7 @@
 principal() {
 set -u; PATH="$PATH:/usr/sbin:/usr/bin:/sbin:/bin"; export LC_ALL=C.UTF-8
 SOURCE="${SOURCE:-https://raw.githubusercontent.com/parsanet-fr/homelab-server/main}"; RESEAU="${RESEAU:-vmbr0}"; STOCKAGE="${STOCKAGE:-}"; OUI="${OUI:-}"; IMAGE="${IMAGE:-}"
-MARQUE=homelab-server; DISQUE=8; MEMOIRE="${MEMOIRE:-}"; MACHINE="${MACHINE:-}"; ID=; TYPE=; NOM=; DEBUT=; MODELE=; PRIS=; JOURNAL=; DEJA=; EXISTE=
+MARQUE=homelab-server; DISQUE=8; MEMOIRE="${MEMOIRE:-}"; MACHINE="${MACHINE:-}"; PORT="${PORT:-}"; ID=; TYPE=; NOM=; DEBUT=; MODELE=; PRIS=; JOURNAL=; DEJA=; EXISTE=
 case "$MACHINE" in neuve|NEW|New) MACHINE=new;; esac
 LANGUE="${LANGUE:-}"; [ -n "$LANGUE" ] || case "${LANG:-}" in fr*) LANGUE=fr;; *) LANGUE=en;; esac
 m() { if [ "$LANGUE" = fr ]; then printf '%s\n' "$1"; else printf '%s\n' "$2"; fi; }
@@ -27,7 +28,7 @@ non() { printf '\n%s\n' "$1"; shift; for l in "$@"; do [ -z "$l" ] || printf '%s
 bout() { grep -E '^(E|Err|ERROR|error)[:]' "$JOURNAL" 2>/dev/null | tail -n 3 | grep . || tail -n "${1:-3}" "$JOURNAL" 2>/dev/null; }
 # Runs inside the new machine. Never reads this script by mistake: its input is closed.
 dedans() { pct exec "$ID" -- env LC_ALL=C.UTF-8 DEBIAN_FRONTEND=noninteractive PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin "$@" </dev/null; }
-clavier() { { : </dev/tty; } 2>/dev/null || non "$(m "HomeLab attend vos réponses, mais ne peut pas lire votre clavier ici." "HomeLab waits for your answers, but cannot read your keyboard here.")" "$(m "Collez la ligne dans le Shell de Proxmox." "Paste the line in the Shell of Proxmox.")"; }
+clavier() { ( : </dev/tty ) 2>/dev/null || non "$(m "HomeLab attend vos réponses, mais ne peut pas lire votre clavier ici." "HomeLab waits for your answers, but cannot read your keyboard here.")" "$(m "Collez la ligne dans le Shell de Proxmox." "Paste the line in the Shell of Proxmox.")"; }
 # One question: the answer is in R, from 1 to $1. Enter takes 1, the advised choice.
 choix() {
   while :; do
@@ -116,18 +117,35 @@ place() {
     choix 2; [ "$R" = 2 ] || colle
   fi
 }
-# Runs install.sh where Docker is. This Proxmox downloads it: the machine does not need curl.
-installe() {
-  F="$JOURNAL.sh"; curl -fsSL "$SOURCE/install.sh" -o "$F" 2>"$JOURNAL" || non "$(m "HomeLab n'a pas pu être téléchargé." "HomeLab could not be downloaded.")" "$(bout)"
+# Runs install.sh where Docker is. This Proxmox downloads it: the machine does not need curl. $@: what it is told besides.
+telecharge() { F="$JOURNAL.sh"; [ -s "$F" ] || curl -fsSL "$SOURCE/install.sh" -o "$F" 2>"$JOURNAL" || non "$(m "HomeLab n'a pas pu être téléchargé." "HomeLab could not be downloaded.")" "$(bout)"; }
+lance() {
   COULEUR=; [ -t 1 ] && COULEUR=1
-  set -- env LC_ALL=C.UTF-8 PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/snap/bin LANGUE="$LANGUE" SOURCE="$SOURCE" COULEUR="$COULEUR" ${IMAGE:+IMAGE="$IMAGE"}
+  set -- env LC_ALL=C.UTF-8 PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/snap/bin LANGUE="$LANGUE" SOURCE="$SOURCE" COULEUR="$COULEUR" OUI=1 ${IMAGE:+IMAGE="$IMAGE"} ${PORT:+PORT="$PORT"} "$@"
   case "$TYPE" in
   hote) "$@" sh "$F" </dev/null;;
   # A virtual machine answers all at once, when it is done.
-  qemu) m "Une minute ou deux, sans rien afficher..." "A minute or two, with nothing on screen..."
-    qm guest exec "$ID" --pass-stdin 1 --timeout 600 -- "$@" sh -c 'T=$(mktemp -d); cat >"$T/i"; sh "$T/i" </dev/null >"$T/o" 2>&1; c=$?; base64 "$T/o" | tr -d "\n"; rm -rf "$T"; exit $c' <"$F" 2>"$JOURNAL" | perl -MJSON -MMIME::Base64 -0777 -ne '$r = eval { decode_json($_) } || {}; print decode_base64($r->{"out-data"} // ""); exit($r->{exitcode} // 1)';;
+  qemu) qm guest exec "$ID" --pass-stdin 1 --timeout 600 -- "$@" sh -c 'T=$(mktemp -d); cat >"$T/i"; sh "$T/i" </dev/null >"$T/o" 2>&1; c=$?; base64 "$T/o" | tr -d "\n"; rm -rf "$T"; exit $c' <"$F" 2>"$JOURNAL" | perl -MJSON -MMIME::Base64 -0777 -ne '$r = eval { decode_json($_) } || {}; print decode_base64($r->{"out-data"} // ""); exit($r->{exitcode} // 1)';;
   *) pct exec "$ID" -- "$@" LIGNE="pct exec $ID -- docker exec -t homelab-centre /appli/homelab dis bienvenue" sh -c 'T=$(mktemp -d); cat >"$T/i"; sh "$T/i" </dev/null; c=$?; rm -rf "$T"; exit $c' <"$F";;
   esac
+}
+installe() { telecharge; [ "$TYPE" != qemu ] || m "Une minute ou deux, sans rien afficher..." "A minute or two, with nothing on screen..."; lance; }
+# The port, in a Docker that already has services. Free: no question. Taken: HomeLab says by what, and proposes a free one.
+port() {
+  telecharge; PORT=${PORT:-8099}; L=
+  while :; do
+    case "$PORT" in 0*|*[!0-9]*|??????*) X=1;; *) X=; [ "$PORT" -le 65535 ] || X=1;; esac
+    if [ -n "$X" ]; then m "Un port est un numéro de 1 à 65535." "A port is a number from 1 to 65535."; [ -n "$L" ] || L=8099
+    else
+      V=$(lance PORT_SEUL=1 </dev/null 2>/dev/null | tr -d '\r' | sed -n 's/^HL:port:\([0-9]*:[0-9]*:.*\)$/\1/p' | tail -1); [ -n "$V" ] || return 0
+      V=${V#*:}; L=${V%%:*}; Q=${V#*:}; printf '\n'
+      if [ -n "$Q" ]; then m "Le port $PORT est déjà pris par « $Q »." "Port $PORT is already used by \"$Q\"."; else m "Le port $PORT est déjà pris par un autre programme." "Port $PORT is already used by another program."; fi
+      [ -z "$OUI" ] && ( : </dev/tty ) 2>/dev/null || { PORT=$L; m "HomeLab prend le port $PORT, qui est libre." "HomeLab takes port $PORT, which is free."; return 0; }
+      m "Un port, c'est le numéro à la fin de l'adresse. Chaque programme a le sien. Le $L est libre." "A port is the number at the end of the address. Each program has its own. $L is free."
+    fi
+    clavier; printf '%s ' "$(m "Votre numéro, puis Entrée [$L] :" "Your number, then Enter [$L]:")"; read -r PORT </dev/tty || exit 130
+    PORT=$(printf '%s' "$PORT" | tr -d '[:space:]'); [ -n "$PORT" ] || { PORT=$L; return 0; }
+  done
 }
 
 # ---- What this needs. Nothing is created before all of it is there.
@@ -219,7 +237,7 @@ if [ "$TYPE" = neuve ]; then
   pct start "$ID" >"$JOURNAL" 2>&1 </dev/null || non "$(m "La machine ne démarre pas." "The machine does not start.")" "$(bout)"
 fi
 
-case "$TYPE" in qemu|hote|lxc) [ -n "$DEJA$EXISTE" ] || { printf '\n'; m "HomeLab se met dans $(chez)..." "HomeLab goes in $(chez)..."; };; esac
+case "$TYPE" in qemu|hote|lxc) [ -n "$DEJA$EXISTE" ] || { port; printf '\n'; m "HomeLab se met dans $(chez)..." "HomeLab goes in $(chez)..."; };; esac
 if [ "$TYPE" = neuve ] || [ -n "$DEJA" ]; then
 attend 60 'dedans sh -c "ip -4 -o addr show dev eth0 2>/dev/null | grep -q inet" 2>/dev/null' || non "$(m "La machine $ID n'a pas reçu d'adresse." "Machine $ID did not get an address.")" "$(m "Votre box doit en donner une aux appareils branchés sur « $RESEAU » (DHCP)." "Your router must give one to the devices on \"$RESEAU\" (DHCP).")"
 if ! dedans sh -c 'docker info' >/dev/null 2>&1 && ! dedans sh -c 'command -v docker' >/dev/null 2>&1; then
